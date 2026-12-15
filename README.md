@@ -10,16 +10,11 @@ DSH（DeepSeek Harness）插件：**在侧栏「…」菜单增加「AI 快速�
 - 跟随主题：界面颜色全部走 DSH 自己的 CSS 变量（`--dsw-alias-*`），明暗主题切换自动生效。
 - 零运行时依赖：不 import 任何 `@deepseek-ai/*` 包，只发两条自己的 HTTP 路由。
 
-## 当前自用版：26.11.23-lhg
+## 当前自用版：26.12.15-lhg
 
-修复 DSH 0.2.3-alpha.2 升级后重命名请求一直等待的问题。新版使用宿主已鉴权的所有者连接，旧版继续走原校验；未登录、跨来源和非所有者请求不会放行。
+适配官方 DSH 0.3.0-rc.2 的 React 19，同时保留 React 18 支持。侧栏「AI 快速重命名」继续使用目标会话的模型和最近对话自动起名；原有手动标题、模型路由、鉴权和历史均不变。
 
-已在 **DSH 0.2.2-rc.5** 和 **0.2.3-alpha.2** 隔离 Web profile 安装并验证：手动标题通过官方会话标题服务写入；未登录返回 401，跨来源请求返回 403。现有头部浮层、侧栏快速重命名、目标会话模型和 10 条/10000 字符预算不变。未验证 Windows/macOS Desktop 或付费模型。手写 JS，无编译步骤或现有 Actions 工作流。
-
-开发验证：在与目标版本匹配的官方依赖和 React 18/jsdom 环境运行
-`DSH_NODE_MODULES="$PWD/node_modules" REQUIRE_DSH_CONTRACTS=1 npm run check`。
-`REQUIRE_DSH_CONTRACTS=1` 禁止缺包时静默跳过官方契约。
-详见 [维护记录](docs/UPSTREAM-MAINTENANCE.md)。
+开发验证：把 `DSH_NODE_MODULES` 指向官方 DSH 的依赖目录，并把 `UI_NODE_MODULES` 指向装有 React、React DOM 和 jsdom 的测试依赖目录。对 RC.2 使用 `REQUIRE_DSH_CONTRACTS=1 npm run check`，测试会启动隔离 Web profile 并使用固定输出代替在线模型。DOM 交互测试不等同于 Windows/macOS 桌面实测。
 
 ## 安装
 

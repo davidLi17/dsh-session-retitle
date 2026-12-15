@@ -21,7 +21,16 @@ for(const target of [w,w.document]) {
  target.addEventListener=(type,fn,...rest)=>{if(['positionPanel','onPointerDown','onKeyDown'].includes(fn.name)) subscriptions.set(fn,(subscriptions.get(fn)||0)+1);return add(type,fn,...rest)};
  target.removeEventListener=(type,fn,...rest)=>{if(subscriptions.has(fn)) subscriptions.set(fn,subscriptions.get(fn)-1);return remove(type,fn,...rest)};
 }
-for(const pkg of ['react','react-dom']) w.eval(readFileSync(require.resolve(pkg+'/package.json').replace('package.json',`umd/${pkg}.development.js`),'utf8'));
+if (Number(require('react/package.json').version.split('.')[0]) >= 19) {
+ // React 19 no longer publishes UMD bundles. Use its real DOM runtime against jsdom.
+ globalThis.window = w;
+ globalThis.document = w.document;
+ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+ w.React = require('react');
+ w.ReactDOM = { ...require('react-dom'), ...require('react-dom/client') };
+} else {
+ for(const pkg of ['react','react-dom']) w.eval(readFileSync(require.resolve(pkg+'/package.json').replace('package.json',`umd/${pkg}.development.js`),'utf8'));
+}
 let plugin, Component, requests=[], resolveRequest, failNext=false;
 w.__ModuleLoader__={load:r=>{plugin=r.factory(n=>n==='react'?w.React:w.ReactDOM)}};
 w.fetch=async(_url,options)=>{requests.push(JSON.parse(options.body));if(resolveRequest) await new Promise(r=>{resolveRequest=r});if(failNext){failNext=false;return {ok:false,status:500,json:async()=>({error:{message:'fixture failure'}})}}return {ok:true,json:async()=>({ok:true,title:'新标题'})}};

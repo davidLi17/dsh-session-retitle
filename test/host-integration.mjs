@@ -2,13 +2,18 @@
 // LLM output is deterministic: no account, network model call or user session.
 import assert from 'node:assert/strict';
 import { Context } from '@deepseek-ai/cordis';
-import { Session, SessionId } from '@deepseek-ai/dsh-session';
-import Projection from '@deepseek-ai/dsh-session-projection';
+import * as sessionApi from '@deepseek-ai/dsh-session';
+const { Session, SessionId } = sessionApi;
 import Agents from '@deepseek-ai/dsh-agent';
 import SessionTitle from '@deepseek-ai/dsh-session-title';
 import { createUserMessage } from '@deepseek-ai/dsh-llm';
 import { createStatus, retitleOnce } from '../lib/index.js';
 import { normalizeConfig } from '../lib/retitle.js';
+if (!Session) {
+ await import('./host-rc2.mjs');
+ process.exit(0);
+}
+const { default: Projection } = await import('@deepseek-ai/dsh-session-projection');
 const ctx=new Context();ctx.logger.level=0;
 let count=0;const check=(name,fn)=>{fn();count++;console.log('  ok '+name)};
 try {
